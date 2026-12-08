@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createAdmin } from "../controllers/admin.controller";
+import { createAdmin, removerCargo } from "../controllers/admin.controller";
 import { getSummary } from "../controllers/dashboard.controller";
 import { authMiddleware } from "../middleware/auth.middleware";
 import { verificarPermissao } from "../middleware/rbac.middleware";
@@ -11,6 +11,13 @@ adminRouter.post(
   authMiddleware,
   verificarPermissao("ADMIN"),
   createAdmin,
+);
+
+adminRouter.delete(
+  "/usuarios/:id/cargos/:cargo",
+  authMiddleware,
+  verificarPermissao("ADMIN"),
+  removerCargo,
 );
 
 adminRouter.get(

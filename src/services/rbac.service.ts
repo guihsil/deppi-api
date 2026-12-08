@@ -1,3 +1,4 @@
+import type { Prisma } from "../../generated/prisma/client";
 import { prisma } from "../lib/prisma";
 
 export class RbacService {
@@ -14,8 +15,11 @@ export class RbacService {
     return usuario?.cargos.map(({ cargo }) => cargo) ?? [];
   }
 
-  async obterPermissoes(usuarioId: string): Promise<string[]> {
-    const usuario = await prisma.usuario.findUnique({
+  async obterPermissoes(
+    usuarioId: string,
+    banco: Pick<Prisma.TransactionClient, "usuario"> = prisma,
+  ): Promise<string[]> {
+    const usuario = await banco.usuario.findUnique({
       where: { id: usuarioId },
       select: {
         cargos: {

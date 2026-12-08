@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
+import { AppError } from "../errors/AppError";
 import { promoverSchema } from "../schemas/cadastro.schema";
-import { createAdminDeppi } from "../services/admin.service";
+import { createAdminDeppi, revogarCargo } from "../services/admin.service";
 
 export async function createAdmin(
   req: Request,
@@ -31,5 +32,41 @@ export async function createAdmin(
     });
   } catch (error) {
     next(error);
+  }
+}
+
+export async function removerCargo(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const solicitanteId = req.user?.userId;
+    if (!solicitanteId) {
+      throw new AppError("Usuário não autenticado.", 401);
+    }
+
+    const parsed = promoverSchema.safeParse(req.params);
+    if (!parsed.success) {
+      res.status(400).json({
+        mensagem: "Parâmetros inválidos.",
+        erros: parsed.error.issues.map((erro) => ({
+          campo: erro.path.join("."),
+          mensagem: erro.message,
+        })),
+      });
+      return;
+    }
+
+    const usuario = await revogarCargo(solicitanteId, parsed.data);
+    res.status(200).json({ mensagem: "Remoção processada.", usuario });
+  } catch (error) {
+    if (error instanceof AppError) {
+      next(error);
+      return;
+    }
+
+    console.error("Erro ao remover cargo:", error);
+    next(new AppError("Não foi possível remover o cargo.", 500));
   }
 }

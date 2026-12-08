@@ -1,18 +1,19 @@
 import bcrypt from "bcryptjs";
+import type { Prisma } from "../../generated/prisma/client";
 import { prisma } from "../lib/prisma";
 import { AppError } from "../errors/AppError";
 import { atualizarUsuarioInput } from "../schemas/user.schema";
 
+export const usuarioListagemSelect = {
+  id: true,
+  nome: true,
+  emailInstitucional: true,
+  criadoEm: true,
+  cargos: { select: { cargo: true } },
+} satisfies Prisma.UsuarioSelect;
+
 export async function listarUsuarios() {
-  return await prisma.usuario.findMany({
-    select: {
-      id: true,
-      nome: true,
-      emailInstitucional: true,
-      criadoEm: true,
-      cargos: { select: { cargo: true } },
-    },
-  });
+  return await prisma.usuario.findMany({ select: usuarioListagemSelect });
 }
 
 export async function listarUsuario(id: string) {
