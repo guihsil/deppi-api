@@ -10,6 +10,13 @@ export const usuarioListagemSelect = {
   emailInstitucional: true,
   criadoEm: true,
   cargos: { select: { cargo: true } },
+  alunos: {
+    select: {
+      id: true,
+      matricula: true,
+      fkUsuario: true,
+    },
+  },
 } satisfies Prisma.UsuarioSelect;
 
 export async function listarUsuarios() {
